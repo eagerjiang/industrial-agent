@@ -25,7 +25,7 @@ HMI 全局样式的默认值维护在 [变量样板](../references/hmi/index.css
 
 ## 工程流程与资料维护
 
-首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 11 个通用自有 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
+首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 11 个通用自有 Skills、5 个按需行业 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
 
 industrial-requirements 维护业务语义，HMI 技能维护前端实现。可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。随包行业模板的归属见[技能目录](../skills/README.md)，生成流程与验收方法由对应技能维护。
 
@@ -119,6 +119,7 @@ skills.json 是全部外部技能的固定来源清单。bundled: true 的三项
 | 变更 | 修改位置 | 需重新交付 |
 | --- | --- | --- |
 | 工程接入、角色、通用技能、校验与获取逻辑 | agents/、通用 skills/、references/、scripts/ | 受影响的核心包 |
+| 凹印页面、机型、3D、RT 仿真、工艺知识 | [凹印清单](../references/industries/gravure.json)所列资源，另含五个专项技能及凹印集成脚本 | 凹印整包、对应版本的模块 ZIP 及签名索引 |
 | 污水处理液位回放 | [模拟数据](../references/industries/wastewater.json)和 [页面](../references/industries/level.html.in) | 污水处理 ZIP 和签名索引 |
 | 转运、园区三维示例 | hmi-screen-design/examples/industrial-3d 下的 presets、spatial 和生成器 | 相应 ZIP 和签名索引。共享文件变更时复核所有引用包 |
 

@@ -37,8 +37,8 @@ def core_ignore(folder, names):
 
 RUNTIME_SCRIPTS = (
     'entry_merge.py', 'project_docs.py', 'industry.py', 'industry_sources.py', 'industry_resources.py',
-    'industry_modules.py', 'industry_catalog.py', 'industry_match.py', 'verification.py',
-    'level_simulation.py', 'point_contract.py', 'file_transaction.py',
+    'industry_modules.py', 'industry_catalog.py', 'industry_match.py', 'module_upgrade.py', 'verification.py',
+    'level_simulation.py', 'gravure_demo.py', 'point_contract.py', 'file_transaction.py',
     'host_installation.py', 'native_plugins.py', 'plugin_recovery.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py',
     'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py',
 )
@@ -126,7 +126,9 @@ def copy_runtime(destination, include_ui=False):
     for name in RUNTIME_SCRIPTS:
         target = destination / 'scripts' / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / 'scripts' / name, target)
+        entry = ROOT / 'scripts/gravure_entry.py'
+        source = entry if name == 'gravure_demo.py' and entry.is_file() else ROOT / 'scripts' / name
+        shutil.copy2(source, target)
 
 
 def bundle_skill(source, destination, include_ui=False):

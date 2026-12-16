@@ -1,6 +1,5 @@
 # 首次生成与资料变化
 
-本页同时说明通用资源协议及可选行业适配。实际可获取的资源以当前行业索引为准；核心源码不包含外置行业包的实现，尚未登记的行业按客户资料进行通用开发。
 由 industrial-agent 在首次生成、行业要求变化或新增业务资料时执行。客户只需描述需求。保留客户原件、当前源码和已有工程记录。仅安装插件、问答和局部样式调整保持原范围。先完成工程接入，按项目分开处理。
 
 ## 先查资料，再选示范
@@ -145,7 +144,48 @@ python scripts/industry.py sync --business-root "$DEMO" --industry 污水处理 
 
 ## 选择性升级与恢复
 
-升级前核对实际版本、客户改动及共享依赖，只处理已授权范围。通用文件写入按核心 references/project-tasks.md 的批量写入中断与恢复流程执行；验证结果须与当前源码和产物关联。领域组件的自动合并规则由对应行业适配器提供，不能将行业专属合并逻辑用于其他组件。
+客户说“只升级套准历史，保留六色配置和企业主题”时，先核对当前工程、实际采用的版本、客户改动及共享依赖。自然语言匹配返回 review 时不要按首次生成处理。客户不需要输入命令或选择角色。下面的操作由 Agent 在已授权范围内执行。
+
+当前自动合并支持凹印套准历史组件 `src/components/RegistrationHistoryChart.vue`。来源可以是 registration、preparation 或 engineering，整机示范取实际提供组件的 preparation。只支持业务根内明确登记的项目。若实际工程将历史曲线写在 Press.vue 等其他位置，或需要替换共享依赖，按当前工程逐项比较和验证，不移植整份模板。控制、通信或权限变化需按跨端流程另行核实。
+
+**首次采用**　在工程接入和预检通过后，核实项目相对路径、基础 Demo 来源和版号，已知版本记入项目条目的 revision。采用原始组件后，在定制前登记基线。只查看、下载或安装插件不登记。使用项目实际采用版本，不能把当前索引的首选版当作工程旧版。已采用整包时可直接复用缓存，缺少独立模块时先按已核实的原版 fetch。已有定制且无可靠基线时，先在隔离副本重建原版并比较，禁止覆盖定制来通过登记检查。
+
+```sh
+python scripts/module_upgrade.py record --business-root "$DEMO" --project "$HMI" --component registration-history --pack "$PACK_ID" --version "$BASE"
+python scripts/module_upgrade.py status --business-root "$DEMO" --project "$HMI" --component registration-history
+```
+
+**客户要求升级后**　用 status 中的 active 核对原版和来源，原版与新版都必须通过校验并可从本地缓存读取。取新版时只用 fetch，不用 sync 更新整套工程版本。先在本地核对客户源码和未提交差异。只出方案时停在 plan，除非任务已授权获取资源，否则只使用已有缓存。
+
+```sh
+python scripts/industry.py fetch --business-root "$DEMO" --industry gravure --module "$PACK_ID" --resource-version "$NEXT"
+python scripts/module_upgrade.py plan --business-root "$DEMO" --project "$HMI" --component registration-history --version "$NEXT"
+python scripts/module_upgrade.py apply --business-root "$DEMO" --project "$HMI" --component registration-history --version "$NEXT" --token "$PLAN_DIGEST"
+```
+
+plan 仅读取。核对 base、incoming、customerModified 和 conflictLines。三方比较的行号对应原始模板。冲突时保留客户内容，不写冲突标记。确认范围后由 Agent 将 ready 结果的 token 传给 apply，这是计划内容的摘要，无需账户凭据。若文件、版本或依赖在预览后变化，重新核对。apply 只修改目标组件并保存可恢复记录，此时状态为 pending，工程预检会提示仍需验收。
+
+**回归和恢复**　按实际工程执行类型检查、构建和交互验证，检查选择色组、历史图表、样本、机型、主题及未涉及的功能。由 verify 执行工程已有的检查定义，再用返回的 evidence 路径执行 accept。缺少运行环境或只有静态检查时保留 pending，报告阻塞原因。若验收失败或客户要求恢复，改用 restore，二者选一。随后再次预检并更新受影响的工程说明。不能用工具写入成功替代运行验证。
+
+验证定义放在项目内，例如 `verification.json`：
+
+```json
+{"schemaVersion":1,"outputs":["dist"],"checks":[
+  {"id":"build","kind":"build","argv":["npm","run","build"]},
+  {"id":"browser","kind":"interaction","argv":["node","tests/interaction.cjs","dist"]}
+]}
+```
+
+使用当前工程真实存在且覆盖本次变更的命令和断言，不用输出“通过”的命令代替测试。命令在项目目录执行，不经过 shell；需要环境时使用既有项目启动脚本。超时可按项设置 timeout（秒，默认 180）。outputs 为生成目录 dist/build/out，不能排除源码。执行记录位于 `.industrial-agent/verification/`，包含当前业务根/项目/升级版本、源码和产物摘要、命令、退出码及原始日志。签收会重新核对这些绑定；源码、产物、定义或日志变化须重新验证。记录证明声明的命令执行结果，不自动证明测试覆盖充分，也不认证能同时改写记录和日志的写入者。记录可能包含本地日志，保留在工程内，不自动上传。
+
+```sh
+python scripts/module_upgrade.py verify --business-root "$DEMO" --project "$HMI" --component registration-history --token "$PLAN_DIGEST" --checks verification.json
+python scripts/module_upgrade.py accept --business-root "$DEMO" --project "$HMI" --component registration-history --token "$PLAN_DIGEST" --evidence "$RESULT"
+python scripts/module_upgrade.py restore --business-root "$DEMO" --project "$HMI" --component registration-history --token "$PLAN_DIGEST"
+python scripts/project_docs.py check --business-root "$DEMO"
+```
+
+恢复支持待验收变更或最近一次已验收升级。只处理本次组件。升级后又有客户修改时保留现场，先核对三方差异。组件升级不会改写父模板版本。记录和恢复副本保存在该业务根的 `.industrial-agent/upgrades/`，由项目默认忽略规则保护。恢复副本可能含客户源码，严禁回传、打包、纳入共享资料或混入公共行业缓存。卸载插件后保留。
 
 ## 隔离验证
 
